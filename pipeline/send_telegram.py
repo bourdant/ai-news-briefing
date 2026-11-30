@@ -2,6 +2,7 @@
 
 - bot="default": TELEGRAM_BOT_TOKEN (주간 데이터랩 순위)
 - bot="news": TELEGRAM_NEWS_BOT_TOKEN (AI 뉴스 브리핑). 아직 없으면 TELEGRAM_BOT_TOKEN으로 대신 보낸다.
+- bot="sales": TELEGRAM_SALES_BOT_TOKEN (유튜브 쇼핑 매출). 아직 없으면 TELEGRAM_BOT_TOKEN으로 대신 보낸다.
 
 받는 사람은 TELEGRAM_CHAT_ID. 1:1 대화의 chat_id는 내 텔레그램 사용자 ID라서 봇이 달라도 같다
 (단, 각 봇 대화방에서 한 번은 먼저 메시지를 보내야 봇이 보낼 수 있다).
@@ -26,6 +27,11 @@ def _token(bot: str) -> str:
         if token:
             return token
         print("[send_telegram] TELEGRAM_NEWS_BOT_TOKEN이 없어 기본 봇으로 보냅니다.", file=sys.stderr)
+    if bot == "sales":
+        token = os.environ.get("TELEGRAM_SALES_BOT_TOKEN", "").strip()
+        if token:
+            return token
+        print("[send_telegram] TELEGRAM_SALES_BOT_TOKEN이 없어 기본 봇으로 보냅니다.", file=sys.stderr)
     return os.environ["TELEGRAM_BOT_TOKEN"].strip()
 
 
