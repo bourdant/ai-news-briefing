@@ -1,6 +1,6 @@
 name: Isanghan Live Alert to Telegram
 
-# 맥의 예약 작업이 outbox/isanghan/*.txt 를 push하면 그 파일 내용을 기본 봇으로 보낸다.
+# 맥의 예약 작업이 outbox/isanghan/*.txt 를 push하면 그 파일 내용을 이상한마케팅 전용 봇(TELEGRAM_ISANGHAN_BOT_TOKEN, 없으면 기본 봇)으로 보낸다.
 on:
   push:
     branches: [main]
@@ -19,7 +19,7 @@ jobs:
           python-version: "3.11"
       - run: pip install -r requirements.txt
       - env:
-          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_ISANGHAN_BOT_TOKEN || secrets.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
           BEFORE: ${{ github.event.before }}
         run: |
