@@ -1,10 +1,10 @@
 name: Isanghan Live Alert to Telegram
 
-# 맥의 예약 작업이 outbox/isanghan/*.txt 를 push하면 그 파일 내용을 이상한마케팅 전용 봇(TELEGRAM_ISANGHAN_BOT_TOKEN, 없으면 기본 봇)으로 보낸다.
+# 맥의 예약 작업이 outbox/isanghan/*.txt(이상한마케팅 라이브)·outbox/viewtrap/*.txt(뷰트랩 핫비디오) 를 push하면 그 파일 내용을 이상한마케팅 전용 봇(TELEGRAM_ISANGHAN_BOT_TOKEN, 없으면 기본 봇)으로 보낸다.
 on:
   push:
     branches: [main]
-    paths: ["outbox/isanghan/*.txt"]
+    paths: ["outbox/isanghan/*.txt", "outbox/viewtrap/*.txt"]
   workflow_dispatch: {}
 
 jobs:
@@ -24,9 +24,9 @@ jobs:
           BEFORE: ${{ github.event.before }}
         run: |
           if [ -n "$BEFORE" ] && [ "$BEFORE" != "0000000000000000000000000000000000000000" ]; then
-            FILES=$(git diff --name-only --diff-filter=AM "$BEFORE" HEAD -- 'outbox/isanghan/*.txt')
+            FILES=$(git diff --name-only --diff-filter=AM "$BEFORE" HEAD -- 'outbox/isanghan/*.txt' 'outbox/viewtrap/*.txt')
           else
-            FILES=$(ls -t outbox/isanghan/*.txt | head -1)
+            FILES=$(ls -t outbox/isanghan/*.txt outbox/viewtrap/*.txt 2>/dev/null | head -1)
           fi
           echo "$FILES"
           cd pipeline
