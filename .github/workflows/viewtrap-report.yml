@@ -1,0 +1,34 @@
+name: Viewtrap Hot Beauty to Telegram
+
+# 맥의 예약 작업이 outbox/viewtrap/<날짜>/post.json(+이미지)을 push하면
+# 이상한마케팅 전용 봇으로 사진(카드 모음)+버튼, 이어서 총평 글을 보낸다.
+on:
+  push:
+    branches: [main]
+    paths: ["outbox/viewtrap/*/post.json"]
+  workflow_dispatch: {}
+
+jobs:
+  send:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - run: pip install -r requirements.txt
+      - env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_ISANGHAN_BOT_TOKEN || secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          BEFORE: ${{ github.event.before }}
+        run: |
+          if [ -n "$BEFORE" ] && [ "$BEFORE" != "0000000000000000000000000000000000000000" ]; then
+            FILES=$(git diff --name-only --diff-filter=AM "$BEFORE" HEAD -- 'outbox/viewtrap/*/post.json')
+          else
+            FILES=$(ls -t outbox/viewtrap/*/post.json | head -1)
+          fi
+          echo "$FILES"
+          cd pipeline
+          for f in $FILES; do python send_photo_post.py "../$f"; done
